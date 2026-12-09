@@ -92,7 +92,10 @@ def render(
             denom.abs() < 1e-8, torch.full_like(denom, 1e-8), denom
         )
         t = num / denom_safe
-        valid = (t > near) & (denom.abs() > 1e-8)
+        # Un plan presque parallèle au rayon produit un t énorme, puis des
+        # u/v énormes. Sans garde-fou, le backward de |u|^p * exp(-|u|^p)
+        # peut donner 0 * inf = NaN, même si le forward vaut 0.
+        valid = (t > near) & (denom.abs() > 1e-4) & torch.isfinite(t)
 
         points = origins.unsqueeze(1) + t.unsqueeze(-1) * dirs.unsqueeze(1)
         rel = points - mu.unsqueeze(0)
@@ -100,13 +103,19 @@ def render(
         v = (rel * v_axis.unsqueeze(0)).sum(-1) / sy.squeeze(-1).unsqueeze(0)
 
         inside = (u.abs() <= 1.0) & (v.abs() <= 1.0) & valid
-        mask = torch.exp(-(u.abs().pow(power) + v.abs().pow(power)))
-        mask = torch.where(inside, mask, torch.zeros_like(mask))
+        zeros = torch.zeros_like(u)
+        u_eval = torch.where(inside, u.clamp(-2.0, 2.0), zeros)
+        v_eval = torch.where(inside, v.clamp(-2.0, 2.0), zeros)
+        mask = torch.exp(
+            -(u_eval.abs().pow(power) + v_eval.abs().pow(power))
+        ) * inside
         alpha = opacity.unsqueeze(0) * mask  # (B,N)
 
         if mode == "texture":
             # grid_sample: (N,C,S,S) x (N,1,B,2) -> (N,C,1,B)
-            grid = torch.stack((u, v), dim=-1).transpose(0, 1).unsqueeze(1)
+            u_tex = torch.where(inside, u.clamp(-1.0, 1.0), zeros)
+            v_tex = torch.where(inside, v.clamp(-1.0, 1.0), zeros)
+            grid = torch.stack((u_tex, v_tex), dim=-1).transpose(0, 1).unsqueeze(1)
             sampled = F.grid_sample(
                 textures,
                 grid,

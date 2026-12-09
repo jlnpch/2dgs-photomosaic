@@ -1,10 +1,10 @@
 {
-  "psnr_pov0": 19.919132232666016,
-  "ssim_pov0": 0.5367326140403748,
-  "alpha_mean_pov0": 0.7981530427932739,
-  "weight_sum_pov0": 1.080432653427124,
+  "psnr_pov0": 19.654277801513672,
+  "ssim_pov0": 0.48941659927368164,
+  "alpha_mean_pov0": 0.9058946371078491,
+  "weight_sum_pov0": 1.2855799198150635,
   "unique_textures": 64,
   "repeated_textures": 0,
-  "elapsed_sec": 13.858439445495605,
+  "elapsed_sec": 13.827053308486938,
   "iterations": 120
 }

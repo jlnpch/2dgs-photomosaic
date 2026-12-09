@@ -57,11 +57,30 @@ class RendererTests(unittest.TestCase):
         self.assertEqual(tuple(out.alpha.shape), (24, 24, 1))
         self.assertTrue(torch.isfinite(out.color).all())
         self.assertTrue(torch.isfinite(out.depth).all())
-        (out.color.mean() + out.alpha.mean()).backward()
+        (out.color.mean() + out.alpha.mean() + out.depth.mean()).backward()
         for name in ("mu", "quat", "log_scales", "opacity_logit"):
             grad = getattr(model, name).grad
             self.assertIsNotNone(grad, name)
             self.assertTrue(torch.isfinite(grad).all(), name)
+
+    def test_edge_on_plane_gradient_is_finite(self):
+        torch.manual_seed(3)
+        cam = primary_camera(16, 16, device="cpu")
+        model = TexturedSplatModel(4, ExperimentConfig().model, device="cpu")
+        target = torch.rand(3, 16, 16)
+        model.initialize_from_camera(cam, target)
+        # Rend plusieurs plans presque parallèles au rayon.
+        model.mu.data.copy_(torch.tensor([
+            [0.0, 0.0, 0.0],
+            [0.5, 0.5, 0.0],
+            [-0.5, 0.2, 0.4],
+            [0.2, -0.5, -0.4],
+        ]))
+        q = torch.tensor([0.5, 0.5, 0.5, 0.5]).repeat(4, 1)
+        model.quat.data.copy_(q)
+        out = render(model, cam, mode="color", chunk_size=64)
+        (out.color.mean() + out.alpha.mean() + out.depth.mean()).backward()
+        self.assertTrue(torch.isfinite(model.mu.grad).all())
 
 
 class AssignmentTests(unittest.TestCase):

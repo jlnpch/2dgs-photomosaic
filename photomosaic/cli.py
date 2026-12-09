@@ -48,6 +48,10 @@ def _override(cfg: ExperimentConfig, args: argparse.Namespace) -> None:
         cfg.model.num_splats = args.splats
     if args.texture_size is not None:
         cfg.model.texture_size = args.texture_size
+    if args.max_scale is not None:
+        cfg.model.max_scale = args.max_scale
+    if args.init_opacity is not None:
+        cfg.model.init_opacity = args.init_opacity
     if args.image_size is not None:
         cfg.data.image_size = args.image_size
     if args.iterations is not None:
@@ -64,6 +68,10 @@ def _override(cfg: ExperimentConfig, args: argparse.Namespace) -> None:
         cfg.train.freeze_assignment_after_phase2 = False
     if args.catalogue_limit is not None:
         cfg.train.catalogue_limit = args.catalogue_limit
+    if args.coverage_weight is not None:
+        cfg.loss.coverage = args.coverage_weight
+    if args.angle_weight is not None:
+        cfg.loss.angle = args.angle_weight
     if args.no_dino:
         cfg.train.use_dino = False
     elif args.dino:
@@ -210,6 +218,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     train.add_argument("--image-size", type=int)
     train.add_argument("--texture-size", type=int)
+    train.add_argument("--max-scale", type=float)
+    train.add_argument("--init-opacity", type=float)
+    train.add_argument("--coverage-weight", type=float)
+    train.add_argument("--angle-weight", type=float)
     train.add_argument("--chunk-size", type=int)
     train.add_argument("--catalogue-limit", type=int)
     train.add_argument("--device", default="auto")

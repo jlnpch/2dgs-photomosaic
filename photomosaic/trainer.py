@@ -158,10 +158,20 @@ class Trainer:
                 for key, value in terms.items():
                     term_acc[key] = term_acc.get(key, 0.0) + value / len(self.cameras)
 
+            if not torch.isfinite(total):
+                raise RuntimeError(
+                    f"Loss non finie à l'itération {it}. "
+                    "Réduire le learning rate ou vérifier les données."
+                )
             total.backward()
-            torch.nn.utils.clip_grad_norm_(
+            grad_norm = torch.nn.utils.clip_grad_norm_(
                 self.model.parameters(), self.cfg.model.gradient_clip
             )
+            if not torch.isfinite(grad_norm):
+                raise RuntimeError(
+                    f"Gradient non fini à l'itération {it} "
+                    f"(norme={float(grad_norm.detach().cpu())})."
+                )
             self.optimizer.step()
             self.model.clamp_parameters()
             self.model.zero_grad(set_to_none=True)

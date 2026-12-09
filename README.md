@@ -11,10 +11,10 @@ en orbite, la scène se disloque en un nuage 3D avec parallaxe.
 > haute performance reste à écrire.
 
 **Résultat de référence versionné** : `runs/smoke/` contient un entraînement
-CPU de 120 itérations sur 64 splats et 64 photos (`PSNR ≈ 19,9`, `SSIM ≈ 0,54`,
-64 textures uniques, 0 répétition), avec le rendu, le checkpoint, la vidéo
-orbitale et les métriques. Le dataset synthétique correspondant est dans
-`assets/demo/`.
+CPU de 120 itérations sur 64 splats et 64 photos (`PSNR ≈ 19,7`, `SSIM ≈ 0,49`,
+couverture ≈ 0,91, 64 textures uniques, 0 répétition), avec le rendu, le
+checkpoint, la vidéo orbitale et les métriques. Le dataset synthétique
+correspondant est dans `assets/demo/`.
 
 ---
 
@@ -115,7 +115,51 @@ runs/quick/
     └── orbit.mp4
 ```
 
-### 3.3 Run plus représentatif (GPU conseillé)
+### 3.3 Dataset réel : Imagenette 160 px
+
+Le test réel versionné utilise **Imagenette** (sous-ensemble 10 classes
+d'ImageNet, images réelles 160 px). Le script suivant télécharge l'archive
+(~99 Mo), extrait les images et fabrique un sous-ensemble équilibré de
+600 photos + une cible carrée 256×256 :
+
+```bash
+cd /projects/photomosaic
+./scripts/download_imagenette.sh
+```
+
+Cible utilisée : église `n03028079_31602.JPEG`, recadrée au centre.
+Le catalogue est tiré du split `train`, la cible du split `val`, donc aucune
+photo du catalogue n'est identique à la cible.
+
+Entraînement CPU de référence (~5 min 20 s sur 2 vCPU) :
+
+```bash
+.venv/bin/python -m photomosaic train \
+  --target data/imagenette_church_600/target.png \
+  --catalogue data/imagenette_church_600/catalogue \
+  --out runs/real_imagenette_church \
+  --preset demo \
+  --splats 225 --image-size 128 --texture-size 128 \
+  --iterations 300 --phase1 120 --assignment-every 60 \
+  --chunk-size 1024 --orbit-frames 16 --orbit-elevation 10
+```
+
+Les données réelles restent dans `data/` (ignoré par Git). Les métriques, rendus
+et vidéos orbitales sont versionnés dans `results/real_imagenette/` ; les images
+sources ne sont pas redistribuées. Source et licence :
+<https://github.com/fastai/imagenette>.
+
+| Cible | PSNR | SSIM | alpha | Σ poids | uniques | temps |
+|---|---:|---:|---:|---:|---:|---:|
+| église | 13.61 | 0.335 | 0.913 | 1.503 | 225/600 | 5 min 18 s |
+| parachute | 11.82 | 0.232 | 0.945 | 1.559 | 225/600 | 5 min 18 s |
+
+Le PSNR est limité par le catalogue réel hétérogène : les vignettes conservent
+leur contenu propre. Un run antérieur, moins contraint, atteignait PSNR 15.77 /
+SSIM 0.629 mais avec 27 % de pixels non couverts et des plans très inclinés.
+Voir `results/real_imagenette/README.md` pour l'analyse et les artefacts.
+
+### 3.4 Run plus représentatif (GPU conseillé)
 
 ```bash
 .venv/bin/python -m photomosaic train \
@@ -139,7 +183,7 @@ Avec un catalogue réel :
 Formats acceptés : `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.tif`, `.tiff`
 (récursif).
 
-### 3.4 Rendu orbital depuis un checkpoint
+### 3.5 Rendu orbital depuis un checkpoint
 
 ```bash
 .venv/bin/python -m photomosaic orbit \
@@ -147,7 +191,7 @@ Formats acceptés : `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.tif`, `.tiff`
   --frames 72 --elevation 12
 ```
 
-### 3.5 Tests
+### 3.6 Tests
 
 ```bash
 .venv/bin/python -m pytest -q
@@ -349,6 +393,12 @@ photomosaic/
 │   ├── trainer.py       # boucle hybride, checkpoints
 │   ├── utils.py         # images, contact sheet, ffmpeg
 │   └── visualize.py     # orbite
+├── scripts/
+│   ├── download_imagenette.sh  # téléchargement + préparation du test réel
+│   ├── prepare_dataset.py      # sous-ensemble ImageFolder reproductible
+│   ├── run_real_test.sh        # test Imagenette de référence
+│   ├── run_smoke.sh
+│   └── compare_runs.py
 ├── tests/test_core.py
 ├── pyproject.toml
 └── requirements.txt

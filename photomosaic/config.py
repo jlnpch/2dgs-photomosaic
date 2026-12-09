@@ -16,7 +16,7 @@ class ModelConfig:
     texture_size: int = 256
     # Bornes numériques des échelles (demi-axes) et de l'opacité.
     min_scale: float = 2.0e-3
-    max_scale: float = 2.0
+    max_scale: float = 0.55
     min_opacity: float = 0.005
     max_opacity: float = 0.995
     # Masque super-gaussien exp(-(|u|^p + |v|^p)).
@@ -42,10 +42,10 @@ class LossConfig:
     ssim: float = 0.2
     # Régularisations anti-triche.
     ratio: float = 0.08
-    angle: float = 0.03
+    angle: float = 0.35
     over: float = 0.035
     depth: float = 0.06
-    coverage: float = 0.05
+    coverage: float = 0.2
     # Tolérance du terme "bouillie translucide".
     over_weight_limit: float = 1.5
     # Angle minimal de lisibilité frontale (60 degrés).

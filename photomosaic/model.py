@@ -164,13 +164,15 @@ class TexturedSplatModel(nn.Module):
         self.aspect_targets.fill_(1.0)
 
     @torch.no_grad()
-    def clamp_parameters(self, z_extent: float = 2.5) -> None:
+    def clamp_parameters(self, xy_extent: float = 5.0, z_extent: float = 2.5) -> None:
         """Garde les paramètres dans un domaine numériquement sain."""
         self.quat.data.copy_(F.normalize(self.quat.data, dim=-1))
         self.log_scales.data.clamp_(
             math.log(self.cfg.min_scale), math.log(self.cfg.max_scale)
         )
         self.opacity_logit.data.clamp_(-10.0, 10.0)
+        self.mu.data[..., 0].clamp_(-xy_extent, xy_extent)
+        self.mu.data[..., 1].clamp_(-xy_extent, xy_extent)
         self.mu.data[..., 2].clamp_(-z_extent, z_extent)
 
     def parameter_groups(self, train_cfg) -> list[dict]:

@@ -1,0 +1,10 @@
+{
+  "psnr_pov0": 11.820550918579102,
+  "ssim_pov0": 0.23232285678386688,
+  "alpha_mean_pov0": 0.9454874396324158,
+  "weight_sum_pov0": 1.5588040351867676,
+  "unique_textures": 225,
+  "repeated_textures": 0,
+  "elapsed_sec": 318.5235483646393,
+  "iterations": 300
+}
