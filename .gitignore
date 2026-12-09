@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Jeux de données réels : à télécharger localement, pas dans le dépôt.
+data/
+
+# Gros artefacts : on versionne uniquement la démo et le run de référence.
+assets/*
+!assets/demo/
+runs/*
+!runs/smoke/
+
+# Cache reconstruisible du catalogue (le catalogue encodé est déjà dans runs/smoke).
+runs/smoke/catalog_cache.pt

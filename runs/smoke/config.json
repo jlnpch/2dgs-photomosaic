@@ -1,0 +1,62 @@
+{
+  "model": {
+    "num_splats": 64,
+    "texture_size": 32,
+    "min_scale": 0.002,
+    "max_scale": 2.0,
+    "min_opacity": 0.005,
+    "max_opacity": 0.995,
+    "mask_power": 6.0,
+    "init_depth_jitter": 0.15,
+    "init_tile_overlap": 1.55,
+    "init_opacity": 0.93,
+    "init_position_jitter": 0.32,
+    "min_depth_std": 0.08,
+    "gradient_clip": 1.0
+  },
+  "loss": {
+    "photo": 1.0,
+    "l1": 0.8,
+    "ssim": 0.2,
+    "ratio": 0.08,
+    "angle": 0.03,
+    "over": 0.035,
+    "depth": 0.06,
+    "coverage": 0.05,
+    "over_weight_limit": 1.5,
+    "min_frontal_cos": 0.5,
+    "dino_weight": 0.25
+  },
+  "train": {
+    "iterations": 120,
+    "phase1_iterations": 40,
+    "assignment_every": 40,
+    "assignment_method": "hungarian",
+    "sinkhorn_epsilon": 0.05,
+    "sinkhorn_iterations": 100,
+    "freeze_assignment_after_phase2": true,
+    "lr_mu": 0.004,
+    "lr_quat": 0.008,
+    "lr_scale": 0.005,
+    "lr_opacity": 0.015,
+    "lr_color": 0.02,
+    "weight_decay": 1e-05,
+    "chunk_size": 512,
+    "background": 0.0,
+    "log_every": 10,
+    "preview_every": 60,
+    "seed": 0,
+    "device": "cpu",
+    "catalogue_limit": 0,
+    "use_dino": false
+  },
+  "data": {
+    "target_path": "",
+    "catalogue_path": "",
+    "output_dir": "runs/photomosaic",
+    "image_size": 64,
+    "fov_deg": 45.0,
+    "camera_distance": 4.0,
+    "target_altitude": 0.0
+  }
+}

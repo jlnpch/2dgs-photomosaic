@@ -1,0 +1,7 @@
+{
+  "frames": 16,
+  "frames_dir": "/projects/photomosaic/runs/smoke/orbit/frames",
+  "contact_sheet": "/projects/photomosaic/runs/smoke/orbit/orbit_contact_sheet.png",
+  "video": "/projects/photomosaic/runs/smoke/orbit/orbit.mp4",
+  "video_encoded": true
+}
